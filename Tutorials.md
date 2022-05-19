@@ -1,11 +1,4 @@
-In its current state, each implementation of SonifyIt will more like implementing a template than extending a package. We hope to implement several features to this repository that will make the process better, including:
-
-- Pd subpatches and externals, which will provide templates for common sonification methods.
-- ROS-to-Pd nodes for common message types and desired data features, such as the presence of a human face. 
-- ROS services that help control the activity of SonifyIt. 
-- Instructions on how to use SonifyIt with a headless robot for both the prototyping (e.g. externals that allow remote access to ROS) and deployment phases (e.g. reliable subprocess calls for starting Pd headlessly with desired audio settings). 
-
-For the time being, this is how you can set up your own SonifyIt implementation for a generic robot with a desktop environment, such as through TeamViewer, VNC, or other desktop remote access options.
+The procedure for implementing SonifyIt for your own robot or sound design follows these steps:
 
 1. Identify actions, states, or other situations you would like the robot to sonify (e.g. a person is detected, activating sounds like acknowledgement or warning). 
 2. For each of the above, select a ROS topic or data within a ROS topic that is connected (e.g. we want to know how far away the closest person is; `\people_tracker_measurements` from `leg_detector`could help).
@@ -19,3 +12,11 @@ For the time being, this is how you can set up your own SonifyIt implementation 
 [Smooth Operator: Tuning Robot Perception Through Artificial Movement Sound](https://dl.acm.org/doi/abs/10.1145/3434073.3444658), Robinson et al. 
 9. Change your launch file to include all of your `send_<something>` nodes and your `pd_<your_robot>_<your_tag>.py` node.
 10. Launch and experiment with your sonification live!
+
+It is possible to work on a sound design live without the use of a desktop environment on the robot, though this is currently untested. The general procedure would likely follow:
+
+1. Set up a VPN on the robot and a remote computer with a desktop environment. 
+2. Set up the SonifyIt package's ROS-to-Pd nodes on the robot computer. Change the "ip" and "port" settings to match the remote computer's IP through the VPN. 
+3. Set up the SonifyIt package's Pd persistence node (optional for just development) and Pd files on the remote computer. The remote computer should be receiving the ROS data streams through Pd.
+4. Develop sounds as desired, with the caveat that sound will likely be produced locally instead of on the robot.
+5. When satisfied with the sound design, set up the SonifyIt package's Pd persistence node and Pd files on the robot computer. Modify the `subprocess` call in the Pd persistence node to run the Pd files headlessly and with the appropriate audio devices.
